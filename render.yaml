@@ -1,30 +1,13 @@
 services:
-  # Backend Service
   - type: web
     name: jobhelper-backend
     env: docker
     root: backend
     plan: free
-    branch: main
-    healthCheckPath: /
     envVars:
       - key: PORT
         value: "8000"
       - key: DATABASE_URL
-        sync: false # User must provide this
+        sync: false
       - key: OPENAI_API_KEY
-        sync: false # User must provide this
-
-  # Frontend Service (Optional - Vercel is better for free tier, but Render can do it too)
-  # - type: web
-  #   name: jobhelper-frontend
-  #   env: node
-  #   root: frontend
-  #   buildCommand: npm install && npm run build
-  #   startCommand: npm start
-  #   envVars:
-  #     - key: BACKEND_URL
-  #       fromService:
-  #         type: web
-  #         name: jobhelper-backend
-  #         property: url
+        sync: false
