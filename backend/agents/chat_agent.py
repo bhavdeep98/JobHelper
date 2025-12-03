@@ -31,7 +31,7 @@ def build_company_context(companies: List[PortfolioCompany], limit: int = 10) ->
                 company_info.append(f"   - Investors: {', '.join(vc_names)}")
         
         # Add apprenticeship score if available
-        if company.apprenticeship_score:
+        if company.apprenticeship_score and hasattr(company.apprenticeship_score, 'total_score'):
             company_info.append(f"   - Apprenticeship Score: {company.apprenticeship_score.total_score}/100")
         
         # Add founder info if available

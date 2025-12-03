@@ -37,7 +37,7 @@ class PortfolioCompany(Base):
     company_insight = relationship("CompanyInsight", back_populates="company", uselist=False)
     hiring_signals = relationship("HiringSignal", back_populates="company")
     apprenticeship_score = relationship("ApprenticeshipScore", back_populates="company", uselist=False)
-    applications = relationship("UserApplication", back_populates="company")
+    application = relationship("CompanyApplication", back_populates="company", uselist=False)
 
 class VCInvestment(Base):
     __tablename__ = "vc_investment"
@@ -78,10 +78,16 @@ class CompanyJobPosting(Base):
     __tablename__ = "company_job_posting"
     id = Column(Integer, primary_key=True, index=True)
     company_id = Column(Integer, ForeignKey("portfolio_company.id"))
-    job_title = Column(String)
+    title = Column(String)
+    url = Column(String)
     location = Column(String)
-    job_url = Column(String)
-    department = Column(String)
+    posted_date = Column(DateTime(timezone=True))
+    
+    # Application tracking
+    applied = Column(Boolean, default=False)
+    applied_at = Column(DateTime(timezone=True))
+    application_url = Column(String)
+    application_notes = Column(Text)
     employment_type = Column(String)
     source = Column(String)
     first_seen_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -125,6 +131,32 @@ class HiringSignal(Base):
 
     company = relationship("PortfolioCompany", back_populates="hiring_signals")
 
+class CompanyApplication(Base):
+    """Track user's application to a company"""
+    __tablename__ = "company_application"
+    id = Column(Integer, primary_key=True, index=True)
+    company_id = Column(Integer, ForeignKey("portfolio_company.id"), unique=True)
+    
+    # Application status workflow
+    status = Column(String, default="interested")  # interested, reached_out, interviewing, applied, rejected, accepted
+    
+    # User notes and tracking
+    notes = Column(Text)
+    
+    # Founder outreach
+    founder_email_draft = Column(Text)
+    founder_email_sent_at = Column(DateTime(timezone=True))
+    
+    # Application tracking
+    applied_at = Column(DateTime(timezone=True))
+    
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    
+    # Relationships
+    company = relationship("PortfolioCompany", back_populates="application")
+
 class ApprenticeshipScore(Base):
     __tablename__ = "apprenticeship_score"
     id = Column(Integer, primary_key=True, index=True)
@@ -134,29 +166,6 @@ class ApprenticeshipScore(Base):
     calculated_at = Column(DateTime(timezone=True), server_default=func.now())
 
     company = relationship("PortfolioCompany", back_populates="apprenticeship_score")
-
-class UserApplication(Base):
-    __tablename__ = "user_application"
-    id = Column(Integer, primary_key=True, index=True)
-    company_id = Column(Integer, ForeignKey("portfolio_company.id"))
-    status = Column(String) # To Apply, Applied, Interviewing, Offer, Rejected
-    notes = Column(Text)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-
-    company = relationship("PortfolioCompany", back_populates="applications")
-    email_threads = relationship("UserEmailThread", back_populates="application")
-
-class UserEmailThread(Base):
-    __tablename__ = "user_email_thread"
-    id = Column(Integer, primary_key=True, index=True)
-    application_id = Column(Integer, ForeignKey("user_application.id"))
-    thread_id = Column(String) # Gmail Thread ID
-    subject = Column(String)
-    last_message_at = Column(DateTime(timezone=True))
-    snippet = Column(String)
-
-    application = relationship("UserApplication", back_populates="email_threads")
 
 class UserLearningLog(Base):
     __tablename__ = "user_learning_log"
