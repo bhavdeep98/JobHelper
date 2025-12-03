@@ -9,7 +9,7 @@ services:
     healthCheckPath: /
     envVars:
       - key: PORT
-        value: 8000
+        value: "8000"
       - key: DATABASE_URL
         sync: false # User must provide this
       - key: OPENAI_API_KEY
