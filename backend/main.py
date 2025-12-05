@@ -2,8 +2,11 @@ from fastapi import FastAPI, Depends, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from typing import List, Optional
-from database import get_db
-from models import PortfolioCompany, VCFirm, FounderProfile, CompanyInsight, HiringSignal, ApprenticeshipScore, UserLearningLog, CompanyFundingSnapshot, VCInvestment, CompanyApplication
+from database import get_db, engine
+from models import Base, PortfolioCompany, VCFirm, FounderProfile, CompanyInsight, HiringSignal, ApprenticeshipScore, UserLearningLog, CompanyFundingSnapshot, VCInvestment, CompanyApplication, User, CompanyUser, Match
+
+# Create tables
+Base.metadata.create_all(bind=engine)
 from pydantic import BaseModel
 
 class LearningLogCreate(BaseModel):
@@ -323,4 +326,231 @@ def get_all_applications(db: Session = Depends(get_db)):
             "created_at": app.created_at.isoformat() if app.created_at else None
         }
         for app in applications
+    ]
+
+# ============= PERSONAL SPACE ENDPOINTS =============
+from fastapi import UploadFile, File
+from scrape_utils import scrape_portfolio
+import shutil
+import os
+
+class SpaceUpdate(BaseModel):
+    email: str
+    portfolio_url: Optional[str] = None
+    custom_content: Optional[str] = None
+    theme: Optional[str] = None
+
+@app.post("/users/space/update")
+def update_user_space(data: SpaceUpdate, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == data.email).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    if data.portfolio_url is not None:
+        user.portfolio_url = data.portfolio_url
+    if data.custom_content is not None:
+        user.custom_content = data.custom_content
+    if data.theme is not None:
+        user.theme = data.theme
+        
+    db.commit()
+    return {"status": "success", "message": "Space updated"}
+
+@app.post("/users/upload-resume")
+async def upload_resume(email: str, file: UploadFile = File(...), db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == email).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+        
+    # Create uploads dir
+    os.makedirs("uploads", exist_ok=True)
+    
+    file_location = f"uploads/{email}_{file.filename}"
+    with open(file_location, "wb+") as file_object:
+        shutil.copyfileobj(file.file, file_object)
+        
+    user.resume_url = file_location
+    db.commit()
+    
+    return {"status": "success", "file_path": file_location}
+
+@app.post("/users/scrape-portfolio")
+def trigger_scrape(email: str, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == email).first()
+    if not user or not user.portfolio_url:
+        raise HTTPException(status_code=400, detail="User or portfolio URL not found")
+        
+    result = scrape_portfolio(user.portfolio_url)
+    
+    if "error" in result:
+        return {"status": "error", "message": result["error"]}
+        
+    user.scraped_data = result["content"]
+    db.commit()
+    
+    return {"status": "success", "preview": result["content"][:200]}
+
+@app.get("/users/public/{email}")
+def get_public_space(email: str, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == email).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+        
+    return {
+        "name": user.name,
+        "bio": user.bio,
+        "skills": user.skills,
+        "portfolio_url": user.portfolio_url,
+        "resume_url": user.resume_url,
+        "custom_content": user.custom_content,
+        "theme": user.theme
+    }
+
+# ============= MATCHING PLATFORM ENDPOINTS =============
+
+class UserCreate(BaseModel):
+    email: str
+    name: str
+    bio: str
+    skills: List[str]
+    preferences: dict = {}
+
+class CompanySignup(BaseModel):
+    name: str
+    description: str
+    website_url: str
+    email: str # Recruiter email
+
+@app.post("/users/profile")
+def create_user_profile(user: UserCreate, db: Session = Depends(get_db)):
+    """Create or update a job seeker profile"""
+    db_user = db.query(User).filter(User.email == user.email).first()
+    if not db_user:
+        db_user = User(
+            email=user.email,
+            name=user.name,
+            bio=user.bio,
+            skills=user.skills,
+            preferences=user.preferences
+        )
+        db.add(db_user)
+    else:
+        db_user.name = user.name
+        db_user.bio = user.bio
+        db_user.skills = user.skills
+        db_user.preferences = user.preferences
+    
+    # TODO: Generate embedding for bio/skills here
+    # db_user.embedding = generate_embedding(user.bio + " " + " ".join(user.skills))
+    
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+
+@app.post("/companies/signup")
+def company_signup(data: CompanySignup, db: Session = Depends(get_db)):
+    """Sign up a new company or claim an existing one"""
+    # Check if company exists by name or website
+    company = db.query(PortfolioCompany).filter(
+        (PortfolioCompany.name == data.name) | (PortfolioCompany.website_url == data.website_url)
+    ).first()
+    
+    if not company:
+        company = PortfolioCompany(
+            name=data.name,
+            description=data.description,
+            website_url=data.website_url,
+            is_claimed=True
+        )
+        db.add(company)
+        db.commit() # Commit to get ID
+        db.refresh(company)
+    else:
+        if not company.is_claimed:
+            company.is_claimed = True
+            company.description = data.description # Update description
+        else:
+            # Already claimed, maybe check auth? For now just allow adding user
+            pass
+            
+    # Create Company User
+    user = db.query(CompanyUser).filter(CompanyUser.email == data.email).first()
+    if not user:
+        user = CompanyUser(email=data.email, company_id=company.id)
+        db.add(user)
+        db.commit()
+    
+    return {"status": "success", "company_id": company.id, "message": "Company signed up/claimed successfully"}
+
+@app.post("/matches/generate")
+def generate_matches(user_email: str, db: Session = Depends(get_db)):
+    """
+    Trigger matching algorithm for a user.
+    This is a simplified version. In production, this would use vector search.
+    """
+    user = db.query(User).filter(User.email == user_email).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+        
+    # Simple keyword matching for now (Transparency: "Keyword Overlap")
+    companies = db.query(PortfolioCompany).all()
+    matches = []
+    
+    for company in companies:
+        score = 0
+        reasons = []
+        
+        # 1. Skill/Keyword overlap
+        if company.description:
+            desc_lower = company.description.lower()
+            for skill in user.skills:
+                if skill.lower() in desc_lower:
+                    score += 10
+                    reasons.append(f"Matches skill: {skill}")
+        
+        # 2. Preferences (e.g. Remote) - Mock logic
+        # if user.preferences.get("remote") and "remote" in desc_lower:
+        #     score += 20
+        #     reasons.append("Remote friendly")
+            
+        if score > 0:
+            # Check if match exists
+            existing_match = db.query(Match).filter(
+                Match.user_id == user.id, Match.company_id == company.id
+            ).first()
+            
+            if not existing_match:
+                match = Match(
+                    user_id=user.id,
+                    company_id=company.id,
+                    score=min(score, 100), # Cap at 100
+                    reasoning="; ".join(reasons),
+                    status="pending"
+                )
+                db.add(match)
+            else:
+                existing_match.score = min(score, 100)
+                existing_match.reasoning = "; ".join(reasons)
+                
+    db.commit()
+    return {"status": "success", "message": "Matches generated"}
+
+@app.get("/matches")
+def get_matches(user_email: str, db: Session = Depends(get_db)):
+    """Get matches for a user with transparency report"""
+    user = db.query(User).filter(User.email == user_email).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+        
+    matches = db.query(Match).filter(Match.user_id == user.id).order_by(Match.score.desc()).all()
+    
+    return [
+        {
+            "company_name": m.company.name,
+            "website": m.company.website_url,
+            "score": m.score,
+            "reasoning": m.reasoning, # Transparency Report
+            "status": m.status
+        }
+        for m in matches
     ]

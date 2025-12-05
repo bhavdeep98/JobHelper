@@ -38,6 +38,56 @@ class PortfolioCompany(Base):
     hiring_signals = relationship("HiringSignal", back_populates="company")
     apprenticeship_score = relationship("ApprenticeshipScore", back_populates="company", uselist=False)
     application = relationship("CompanyApplication", back_populates="company", uselist=False)
+    
+    # New fields for Matching Platform
+    is_claimed = Column(Boolean, default=False)
+    embedding = Column(JSON) # Vector embedding of description/vision
+    
+    company_users = relationship("CompanyUser", back_populates="company")
+    matches = relationship("Match", back_populates="company")
+
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True)
+    name = Column(String)
+    bio = Column(Text)
+    skills = Column(JSON) # List of skills
+    preferences = Column(JSON) # Remote, Role, Stage preferences
+    embedding = Column(JSON) # Vector embedding of bio/skills
+    
+    # Personal Space Fields
+    portfolio_url = Column(String)
+    resume_url = Column(String)
+    custom_content = Column(Text) # User's custom "static page" content
+    theme = Column(String, default="modern") # modern, cyberpunk, minimalist
+    scraped_data = Column(Text) # Content scraped from portfolio
+    
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    matches = relationship("Match", back_populates="user")
+
+class CompanyUser(Base):
+    __tablename__ = "company_users"
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True)
+    company_id = Column(Integer, ForeignKey("portfolio_company.id"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    company = relationship("PortfolioCompany", back_populates="company_users")
+
+class Match(Base):
+    __tablename__ = "matches"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    company_id = Column(Integer, ForeignKey("portfolio_company.id"))
+    score = Column(Float) # 0-100
+    reasoning = Column(Text)
+    status = Column(String, default="pending") # pending, accepted, rejected
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    user = relationship("User", back_populates="matches")
+    company = relationship("PortfolioCompany", back_populates="matches")
 
 class VCInvestment(Base):
     __tablename__ = "vc_investment"
