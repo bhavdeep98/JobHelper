@@ -66,3 +66,10 @@ JobHelper is a comprehensive platform designed to bridge the gap between job see
 
 - `frontend/`: Next.js application source code.
 - `backend/`: FastAPI application source code, including models and API endpoints.
+
+## Documentation
+
+- `docs/ARCHITECTURE.md`: High-level system view with visualizations of core flows.
+- `docs/LOW_LEVEL_DESIGN.md`: Module-level wiring, data access patterns, and model relationships.
+- `docs/USER_SCENARIOS.md`: Narrative end-to-end user journeys.
+- `docs/USE_CASES.md`: Tabular overview of supported use cases and the subsystems they touch.
