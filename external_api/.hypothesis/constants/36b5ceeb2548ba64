@@ -1,0 +1,4 @@
+# file: /Users/bhavdeepsinghsachdeva/JobHelper/backend/models.py
+# hypothesis_version: 6.141.1
+
+['ApprenticeshipScore', 'CompanyApplication', 'CompanyCareers', 'CompanyInsight', 'CompanyJobPosting', 'CompanyUser', 'FounderProfile', 'HiringSignal', 'Match', 'PortfolioCompany', 'User', 'VCFirm', 'VCInvestment', 'application', 'apprenticeship_score', 'careers', 'company', 'company_application', 'company_careers', 'company_insight', 'company_job_posting', 'company_users', 'founder_profile', 'funding_snapshots', 'hiring_signal', 'hiring_signals', 'interested', 'investments', 'job_postings', 'matches', 'modern', 'pending', 'portfolio_company', 'portfolio_company.id', 'user', 'user_learning_log', 'users', 'users.id', 'vc_firm', 'vc_firm.id', 'vc_investment']

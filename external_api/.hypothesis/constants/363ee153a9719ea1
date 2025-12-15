@@ -1,0 +1,4 @@
+# file: /Users/bhavdeepsinghsachdeva/JobHelper/external_api/services/cache_service.py
+# hypothesis_version: 6.141.1
+
+[100, 300, 900, 1800, 3600, 7200, '1.0', ':', '_', '__dict__', 'api_key', 'cache_version', 'cached_at', 'company', 'connected_clients', 'data', 'dict', 'error', 'healthy', 'input_hash', 'key_counts', 'keyspace_hits', 'keyspace_misses', 'max_connections', 'pool_size', 'preferences_hash', 'rate_limit', 'recommendations', 'redis_version', 'results', 'results_count', 'search', 'status', 'unavailable', 'used_memory_human', 'user_prefs']

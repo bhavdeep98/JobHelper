@@ -1,0 +1,4 @@
+# file: /Users/bhavdeepsinghsachdeva/JobHelper/external_api/middleware/auth.py
+# hypothesis_version: 6.141.1
+
+['AUTH_DATABASE_ERROR', 'Authorization', 'Bearer ', 'Bearer <api_key>', 'EMPTY_API_KEY', 'INVALID_API_KEY', 'INVALID_AUTH_FORMAT', 'MISSING_API_KEY', 'client_name', 'code', 'correlation_id', 'created_at', 'details', 'error', 'expected_format', 'id', 'is_active', 'key_hash', 'last_used_at', 'message', 'rate_limit_per_hour', 'tier', 'unknown']

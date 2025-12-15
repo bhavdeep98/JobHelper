@@ -1,0 +1,88 @@
+{
+  "version": "1.0",
+  "sources": ["smithy"],
+  "plugins": {
+    "openapi": {
+      "service": "com.jobhelper.external.api#ExternalJobMatchingAPI",
+      "protocol": "aws.protocols#restJson1",
+      "openApiVersion": "3.0.2",
+      "jsonAdd": {
+        "info": {
+          "title": "JobHelper External API",
+          "description": "External API for third-party access to JobHelper's intelligent job matching capabilities. Provides resume matching, job search, and recommendation feedback functionality with comprehensive error handling and rate limiting.",
+          "version": "1.0.0",
+          "contact": {
+            "name": "JobHelper API Support",
+            "email": "api-support@jobhelper.com"
+          },
+          "license": {
+            "name": "Proprietary",
+            "url": "https://jobhelper.com/license"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.jobhelper.com",
+            "description": "Production server"
+          },
+          {
+            "url": "https://staging-api.jobhelper.com",
+            "description": "Staging server"
+          },
+          {
+            "url": "http://localhost:8001",
+            "description": "Development server"
+          }
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "components": {
+          "securitySchemes": {
+            "ApiKeyAuth": {
+              "type": "apiKey",
+              "in": "header",
+              "name": "X-API-Key",
+              "description": "API key for authentication. Contact support to obtain an API key."
+            }
+          }
+        },
+        "tags": [
+          {
+            "name": "matching",
+            "description": "Resume and job matching operations"
+          },
+          {
+            "name": "feedback",
+            "description": "Recommendation feedback and learning system"
+          },
+          {
+            "name": "async",
+            "description": "Asynchronous operation status tracking"
+          },
+          {
+            "name": "health",
+            "description": "Service health and monitoring"
+          }
+        ]
+      },
+      "forbidGreedyLabels": true,
+      "onHttpPrefixHeaders": "WARN",
+      "keepUnusedComponents": false,
+      "substitutions": {
+        "Document": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "A JSON document with flexible structure"
+        }
+      }
+    },
+    "typescript-codegen": {
+      "service": "com.jobhelper.external.api#ExternalJobMatchingAPI",
+      "package": "@jobhelper/external-api-client",
+      "packageVersion": "1.0.0"
+    }
+  }
+}

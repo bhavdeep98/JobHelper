@@ -1,0 +1,4 @@
+# file: /Users/bhavdeepsinghsachdeva/JobHelper/external_api/schemas/requests.py
+# hypothesis_version: 6.141.1
+
+[3.0, 1000, 1234, 'Complete resume data', 'Jan 2020 - Present', 'John Doe', 'Python', 'TechCorp Inc', 'additional_context', 'advanced', 'applied', 'company', 'company_id', 'company_stages', 'detailed', 'duration', 'email', 'example', 'experience', 'experience_level', 'importance', 'john.doe@example.com', 'level', 'max_results', 'min_years', 'name', 'preferences', 'rec_abc123def456', 'recommendation_id', 'required_skills', 'requirements', 'resume', 'senior', 'series-a', 'series-b', 'skills', 'standard', 'title', 'user_decision', 'years_experience']

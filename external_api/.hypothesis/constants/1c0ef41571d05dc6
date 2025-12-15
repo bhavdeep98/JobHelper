@@ -1,0 +1,4 @@
+# file: /Users/bhavdeepsinghsachdeva/JobHelper/external_api/config.py
+# hypothesis_version: 6.141.1
+
+['100', '1000', '127.0.0.1', 'API_SECRET_KEY', 'DATABASE_URL', 'ENVIRONMENT', 'INFO', 'LOG_LEVEL', 'OPENAI_API_KEY', 'REDIS_URL', 'api.jobhelper.com', 'development', 'https://api.me.inc', 'https://me.inc', 'localhost', 'your-secret-key-here']

@@ -1,0 +1,4 @@
+# file: /Users/bhavdeepsinghsachdeva/JobHelper/external_api/middleware/logging.py
+# hypothesis_version: 6.141.1
+
+[1000, '***REDACTED***', '/feedback', '/match/resume', '/search/jobs', '/v1/', 'X-Correlation-ID', 'X-RateLimit-Tier', 'authorization', 'body', 'client_ip', 'client_name', 'client_tier', 'cookie', 'correlation_id', 'email', 'error_message', 'error_type', 'event_type', 'feedback', 'headers', 'hour_limit', 'hour_remaining', 'hour_reset', 'job_search', 'key', 'method', 'minute_limit', 'minute_remaining', 'minute_reset', 'none', 'password', 'path', 'placeholder', 'processing_time_ms', 'query_params', 'rate_limit_info', 'request_error', 'request_start', 'request_success', 'response_size', 'resume_match', 'secret', 'set-cookie', 'status_code', 'tier', 'timestamp', 'token', 'unauthenticated', 'unknown', 'url', 'user-agent', 'user_agent', 'x-api-key']

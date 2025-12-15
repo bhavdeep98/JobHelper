@@ -1,0 +1,4 @@
+# file: /Users/bhavdeepsinghsachdeva/JobHelper/external_api/models.py
+# hypothesis_version: 6.141.1
+
+[100, 1000, '..', '../backend', '1.0', 'APIKey', 'PortfolioCompany', 'Recommendation', 'RecommendationLog', 'api_key', 'api_keys', 'api_keys.id', 'backend', 'feedback', 'model_parameters', 'portfolio_company', 'portfolio_company.id', 'recommendation', 'recommendation_logs', 'recommendations', 'standard', 'users']

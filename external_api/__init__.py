@@ -1,0 +1,1 @@
+# External API for JobHelper - Third-party integration service

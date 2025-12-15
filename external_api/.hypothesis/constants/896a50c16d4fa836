@@ -1,0 +1,4 @@
+# file: /Users/bhavdeepsinghsachdeva/JobHelper/external_api/services/jobhelper_integration.py
+# hypothesis_version: 6.141.1
+
+[0.5, 10.0, 100, '. ', '..', '5-10 minutes', '; ', 'Company not found', 'CompanyJobPosting', 'HiringSignal', 'Remote work friendly', 'VCInvestment', 'backend', 'bio', 'checks', 'company', 'company_count', 'company_id', 'company_ids', 'company_name', 'company_stage', 'currency', 'distributed', 'email', 'error', 'errors', 'estimated_completion', 'founder_profile', 'funding_snapshots', 'has_description', 'has_founder_profile', 'has_funding_data', 'has_hiring_signals', 'has_job_postings', 'healthy', 'hiring_signals', 'industries', 'industry', 'job_postings', 'last_updated', 'match_factors', 'max', 'message', 'min', 'name', 'preference_matches', 'preferences', 'queued', 'reasoning', 'remote', 'role_types', 'salary_range', 'score', 'skill', 'skill_matches', 'skills', 'stage', 'status', 'warning', 'warnings', 'wfh', 'work from home']
